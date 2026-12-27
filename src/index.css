@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: var(--offly-bg-primary);
+  --color-bg-secondary: var(--offly-bg-secondary);
+  --color-bg-card: var(--offly-bg-card);
+  --color-bg-elevated: var(--offly-bg-elevated);
+  --color-border: var(--offly-border);
+  --color-border-strong: var(--offly-border-strong);
+  --color-text-primary: var(--offly-text-primary);
+  --color-text-secondary: var(--offly-text-secondary);
+  --color-text-muted: var(--offly-text-muted);
+  --color-accent: var(--offly-accent);
+  --color-accent-fg: var(--offly-accent-fg);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+:root,
+html.dark {
+  --offly-bg-primary: #090909;
+  --offly-bg-secondary: #171717;
+  --offly-bg-card: #202020;
+  --offly-bg-elevated: #252525;
+  --offly-border: #333333;
+  --offly-border-strong: #4a4a4a;
+  --offly-text-primary: #ffffff;
+  --offly-text-secondary: #a3a3a3;
+  --offly-text-muted: #737373;
+  --offly-accent: #ffffff;
+  --offly-accent-fg: #090909;
+  --offly-page-paper: #ffffff;
+  --offly-page-ink: #171717;
+  --offly-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+html.light {
+  --offly-bg-primary: #ffffff;
+  --offly-bg-secondary: #f5f5f5;
+  --offly-bg-card: #fafafa;
+  --offly-bg-elevated: #efefef;
+  --offly-border: #e5e5e5;
+  --offly-border-strong: #c8c8c8;
+  --offly-text-primary: #171717;
+  --offly-text-secondary: #737373;
+  --offly-text-muted: #8a8a8a;
+  --offly-accent: #171717;
+  --offly-accent-fg: #ffffff;
+  --offly-page-paper: #ffffff;
+  --offly-page-ink: #171717;
+  --offly-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--offly-border);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--offly-bg-primary);
+  color: var(--offly-text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Minimal monochrome scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--offly-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--offly-border-strong);
+}
+
+/* Tiptap A4 Word Editor Paper Styles */
+.offly-prose {
+  outline: none;
+  color: var(--offly-page-ink);
+  font-family: "Segoe UI", Georgia, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.offly-prose h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 14px;
+  letter-spacing: -0.02em;
+}
+.offly-prose h2 {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 22px 0 10px;
+}
+.offly-prose h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.offly-prose p {
+  margin: 0 0 10px;
+}
+.offly-prose ul {
+  list-style: disc;
+  padding-left: 24px;
+  margin: 0 0 12px;
+}
+.offly-prose ol {
+  list-style: decimal;
+  padding-left: 24px;
+  margin: 0 0 12px;
+}
+.offly-prose blockquote {
+  border-left: 3px solid #737373;
+  padding-left: 14px;
+  color: #525252;
+  margin: 12px 0;
+  font-style: italic;
+}
+.offly-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0;
+}
+.offly-prose th,
+.offly-prose td {
+  border: 1px solid #d4d4d4;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.offly-prose th {
+  background: #f5f5f5;
+  font-weight: 600;
+}
+.offly-prose a {
+  color: #171717;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.offly-prose hr {
+  border: none;
+  border-top: 1px dashed #a3a3a3;
+  margin: 20px 0;
+}
+.offly-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.offly-prose p.is-editor-empty:first-child::before {
+  color: #a3a3a3;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Subtle restrained animations */
+@keyframes offly-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes offly-pulse-bar {
+  0%,
+  100% {
+    transform: scaleX(0.75);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleX(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes offly-splash-draw {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-offly-in {
+  animation: offly-fade-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-offly-logo {
+  animation: offly-splash-draw 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-offly-pulse-bar {
+  animation: offly-pulse-bar 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean print styles for Word & PDF */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .offly-print-area,
+  .offly-print-area * {
+    visibility: visible;
+  }
+  .offly-print-area {
+    position: absolute;
+    inset: 0;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+}
