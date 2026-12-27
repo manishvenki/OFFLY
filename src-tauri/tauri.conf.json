@@ -61,7 +61,6 @@
   "plugins": {
     "updater": {
       "active": true,
-      "dialog": false,
       "endpoints": [
         "https://github.com/manishvenki/OFFLY/releases/latest/download/latest.json"
       ],
