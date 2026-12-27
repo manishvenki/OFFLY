@@ -64,9 +64,9 @@ pub fn open_workspace(
     let info = ws.info.clone();
     {
         let mut guard = state
-        .active_workspace
-        .lock()
-        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+            .active_workspace
+            .lock()
+            .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
         *guard = Some(ws);
     }
     let dir = app_data_dir(&app)?;
@@ -87,9 +87,9 @@ pub fn create_workspace(
     let info = ws.info.clone();
     {
         let mut guard = state
-        .active_workspace
-        .lock()
-        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+            .active_workspace
+            .lock()
+            .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
         *guard = Some(ws);
     }
     let dir = app_data_dir(&app)?;
