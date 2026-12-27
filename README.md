@@ -9,9 +9,9 @@
 *OFFLY is an offline-first desktop productivity workspace designed to bring document editing, spreadsheet management, PDF operations and local file organization into one unified application.*
 
 [![CI](https://github.com/manishvenki/OFFLY/actions/workflows/ci.yml/badge.svg)](https://github.com/manishvenki/OFFLY/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/manishvenki/OFFLY?style=flat-square&labelColor=171717&color=333333)](https://github.com/manishvenki/OFFLY/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-FFFFFF?style=flat-square&labelColor=171717&color=333333)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-FFFFFF?style=flat-square&labelColor=171717&color=333333)](#system-requirements)
-[![Status](https://img.shields.io/badge/Status-Pre--Release%20(v1.0.0--src)-FFFFFF?style=flat-square&labelColor=171717&color=333333)](#project-status)
 
 <br />
 
@@ -29,18 +29,19 @@ Permanent latest-release link:
 
 > **[Download OFFLY for Windows](https://github.com/manishvenki/OFFLY/releases/latest)**
 
-### Expected Windows Distribution Formats
+### Windows Distribution Formats (v1.0.0)
 
-Once the first version tag (`v1.0.0`) is pushed and built by GitHub Actions on `windows-latest`, downloadable installers will appear on the Releases page above:
+Signed installers and updater artifacts are published via GitHub Actions on `windows-latest`:
 
-| Installer | Format | Notes |
-| --- | --- | --- |
-| `OFFLY_1.0.0_x64-setup.exe` | NSIS Installer | Recommended, per-user Windows installation |
-| `OFFLY_1.0.0_x64_en-US.msi` | Windows Installer | Alternative MSI package |
+| Asset | Format | Size | Notes |
+| --- | --- | --- | --- |
+| `OFFLY_1.0.0_x64-setup.exe` | NSIS Installer | 6.1 MB | Recommended, per-user Windows installation |
+| `OFFLY_1.0.0_x64_en-US.msi` | Windows Installer | 6.9 MB | Alternative MSI package |
+| `latest.json` + `.sig` | Updater Manifest & Signatures | — | Signed Ed25519/minisign artifacts for Tauri updater |
 
-End users will not need Node.js, Rust, Visual Studio, or a database server.
+End users do not need Node.js, Rust, Visual Studio, or a database server.
 
-> **Current availability:** No GitHub Release has been published yet. The frontend application, tests, documentation, Rust backend source (`src-tauri/`), and GitHub Actions release workflows are committed in this repository; native installer binaries are pending the first tagged release build.
+> **Windows SmartScreen note:** Release builds are signed for the Tauri auto-updater, not yet EV/OV Authenticode code-signed for Windows SmartScreen. Download strictly from the official Releases page above.
 
 ---
 
@@ -107,18 +108,18 @@ The screenshots below are genuine captures taken directly from the running OFFLY
 
 | Layer | Technology | Status |
 | --- | --- | --- |
-| Desktop Shell | Tauri 2 (WebView2) | Configured (`src-tauri/`), awaiting Windows MSVC build |
+| Desktop Shell | Tauri 2 (WebView2) | Implemented & released (`v1.0.0`) |
 | Frontend | React 19 + TypeScript 5.8 | Implemented & verified |
 | Build Tool | Vite 6 | Implemented & verified |
-| Backend | Rust (`src-tauri/src/`) | Implemented, awaiting `cargo test` & compile on Windows |
-| Database | SQLite (`rusqlite`, bundled) | Implemented in Rust (`db.rs`), awaiting native compile |
+| Backend | Rust (`src-tauri/src/`) | Implemented & verified (`cargo test` 7/7 passed) |
+| Database | SQLite (`rusqlite`, bundled) | Implemented & verified |
 | Word Engine | Tiptap v3 + `docx` + `mammoth` | Implemented & verified |
 | Spreadsheet Engine | Univer v1.7 + `xlsx` | Implemented & verified |
 | PDF Engine | PDF.js v4 + `pdf-lib` | Implemented & verified |
 | Styling | Tailwind CSS 4 | Implemented & verified |
 | Icons | Lucide React | Implemented & verified |
-| Testing | Vitest + React Testing Library + Playwright | Frontend tests verified; Rust tests pending toolchain |
-| Distribution | GitHub Actions (`nsis`, `msi`) | Workflows configured (`.github/workflows/`) |
+| Testing | Vitest + React Testing Library + Playwright + Cargo | Verified (Vitest 12/12, Playwright 1/1, Cargo 7/7) |
+| Distribution | GitHub Actions (`nsis`, `msi`, `latest.json`) | Verified (`v1.0.0` published) |
 
 ### System Architecture
 
@@ -193,8 +194,6 @@ OFFLY is built around local data ownership:
 
 ## Installation Guide
 
-*Instructions below apply once the first tagged Windows release is published:*
-
 1. Visit **[https://github.com/manishvenki/OFFLY/releases/latest](https://github.com/manishvenki/OFFLY/releases/latest)**.
 2. Download `OFFLY_1.0.0_x64-setup.exe` (or `OFFLY_1.0.0_x64_en-US.msi`).
 3. Run the installer and follow the setup prompts.
@@ -249,7 +248,7 @@ OFFLY integrates `tauri-plugin-updater` configured to check `https://github.com/
 2. **User flow:** Open OFFLY → **Tools → Check for Updates** → review version notes → select **Update & Restart**.
 3. **Safety:** Updates are user-controlled, verify cryptographic signatures once configured, never interrupt active editing, and fail gracefully offline.
 
-*Status:* Plugin and workflow wiring are committed; generating the signing keypair and populating `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` + GitHub Actions secrets are still pending before signed updates go live.
+*Status:* Configured and active — public key is embedded in `src-tauri/tauri.conf.json`, private key is stored in GitHub Actions secret `TAURI_SIGNING_PRIVATE_KEY`, and `v1.0.0` includes signed `.sig` files and `latest.json`.
 
 ---
 
@@ -263,11 +262,11 @@ OFFLY integrates `tauri-plugin-updater` configured to check `https://github.com/
 | Word Studio (Tiptap v3 + DOCX) | Tested | Formatting, A4 view, DOCX/HTML import/export verified |
 | Sheets Studio (Univer v1.7 + XLSX/CSV) | Tested | Formula engine, multi-sheet, XLSX/CSV codecs verified |
 | PDF Studio (PDF.js v4 + `pdf-lib`) | Tested | Render, search, rotate, merge, split, extract, annotate verified |
-| Autosave, Recovery & Backups | Tested | Unit & E2E tested in local adapter; Rust module awaiting compile |
-| Tauri 2 Rust Backend (`src-tauri/`) | Implemented | Written; `cargo test` pending Windows MSVC environment / CI |
-| Windows Installers (NSIS / MSI) | Planned | Workflow configured; first tagged build pending |
-| Signed Auto-Updater | Planned | Key generation & secret setup pending |
-| Public GitHub Release | Planned | No release published yet |
+| Autosave, Recovery & Backups | Tested | Unit, E2E, and Rust `fs_ops`/`db` tests passed |
+| Tauri 2 Rust Backend (`src-tauri/`) | Tested | `cargo fmt -- --check` & `cargo test` (`7/7`) passed on Windows |
+| Windows Installers (NSIS / MSI) | Released | `OFFLY_1.0.0_x64-setup.exe` & `OFFLY_1.0.0_x64_en-US.msi` published |
+| Signed Auto-Updater | Released | Pubkey configured, `.sig` & `latest.json` published in `v1.0.0` |
+| Public GitHub Release | Released | [OFFLY v1.0.0](https://github.com/manishvenki/OFFLY/releases/tag/v1.0.0) |
 
 ---
 
@@ -276,17 +275,17 @@ OFFLY integrates `tauri-plugin-updater` configured to check `https://github.com/
 | Phase | Milestone | Status |
 | --- | --- | --- |
 | Phase 1 | Project foundation & brand assets | Done |
-| Phase 2 | Workspace manager & storage architecture | Done (native compile pending) |
-| Phase 3 | File Explorer | Done (native compile pending) |
+| Phase 2 | Workspace manager & storage architecture | Done |
+| Phase 3 | File Explorer | Done |
 | Phase 4 | Word Studio (Tiptap + DOCX) | Done |
 | Phase 5 | Sheets Studio (Univer + XLSX/CSV) | Done |
 | Phase 6 | PDF Studio (PDF.js + `pdf-lib`) | Done |
-| Phase 7 | Autosave, recovery & backups | Done (native compile pending) |
+| Phase 7 | Autosave, recovery & backups | Done |
 | Phase 8 | UI polish, strict B&W theme & security guards | Done |
-| Phase 9 | Unit, E2E & native Rust testing | In progress (Vitest & Playwright passed; Cargo pending) |
-| Phase 10 | Windows installer packaging (NSIS / MSI) | Planned (CI workflow ready) |
-| Phase 11 | Signed auto-updater setup | Planned (pubkey & secrets pending) |
-| Phase 12 | First public GitHub Release (`v1.0.0`) | Planned |
+| Phase 9 | Unit, E2E & native Rust testing | Done (Vitest 12/12, Playwright 1/1, Cargo 7/7) |
+| Phase 10 | Windows installer packaging (NSIS / MSI) | Done |
+| Phase 11 | Signed auto-updater setup | Done |
+| Phase 12 | First public GitHub Release (`v1.0.0`) | Done |
 
 ---
 
