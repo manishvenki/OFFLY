@@ -67,7 +67,8 @@ pub fn create_backup(
     let result: OfflyResult<usize> = (|| {
         let file = File::create(&tmp_path)?;
         let mut zip = ZipWriter::new(file);
-        let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+        let options =
+            SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
         let mut count = 0usize;
 
         for entry in WalkDir::new(workspace_root)
@@ -75,7 +76,10 @@ pub fn create_backup(
             .into_iter()
             .filter_entry(|e| {
                 let rel = e.path().strip_prefix(workspace_root).unwrap_or(e.path());
-                let first = rel.components().next().map(|c| c.as_os_str().to_string_lossy());
+                let first = rel
+                    .components()
+                    .next()
+                    .map(|c| c.as_os_str().to_string_lossy());
                 !matches!(first.as_deref(), Some("Backups"))
                     && !e.file_name().to_string_lossy().ends_with(".offly.tmp")
             })
@@ -97,7 +101,8 @@ pub fn create_backup(
                 count += 1;
             }
         }
-        zip.finish().map_err(|e| OfflyError::Backup(e.to_string()))?;
+        zip.finish()
+            .map_err(|e| OfflyError::Backup(e.to_string()))?;
         Ok(count)
     })();
 
@@ -165,7 +170,10 @@ pub fn list_backups(conn: &Connection) -> OfflyResult<Vec<BackupRecord>> {
     Ok(rows)
 }
 
-pub fn verify_backup(archive_path: &Path, expected_sha256: Option<&str>) -> OfflyResult<BackupVerification> {
+pub fn verify_backup(
+    archive_path: &Path,
+    expected_sha256: Option<&str>,
+) -> OfflyResult<BackupVerification> {
     if !archive_path.exists() {
         return Err(OfflyError::NotFound(archive_path.display().to_string()));
     }
@@ -204,9 +212,13 @@ pub fn restore_backup(
     let mut restored = 0usize;
 
     for i in 0..archive.len() {
-        let mut entry = archive.by_index(i).map_err(|e| OfflyError::Backup(e.to_string()))?;
+        let mut entry = archive
+            .by_index(i)
+            .map_err(|e| OfflyError::Backup(e.to_string()))?;
         let Some(rel_path) = entry.enclosed_name() else {
-            return Err(OfflyError::PathTraversal("Unsafe path inside backup archive".to_string()));
+            return Err(OfflyError::PathTraversal(
+                "Unsafe path inside backup archive".to_string(),
+            ));
         };
         let out_path = destination_dir.join(rel_path);
         if entry.is_dir() {

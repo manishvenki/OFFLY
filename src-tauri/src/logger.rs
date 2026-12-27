@@ -19,7 +19,12 @@ fn app_log_path(app_data_dir: &Path) -> PathBuf {
 
 pub fn init_app_logger(app_data_dir: &Path) -> std::io::Result<()> {
     fs::create_dir_all(app_data_dir.join("logs"))?;
-    log_event(app_data_dir, "INFO", "startup", "OFFLY desktop backend initialized");
+    log_event(
+        app_data_dir,
+        "INFO",
+        "startup",
+        "OFFLY desktop backend initialized",
+    );
     Ok(())
 }
 

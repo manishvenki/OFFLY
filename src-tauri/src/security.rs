@@ -16,10 +16,9 @@ pub fn validate_entry_name(name: &str) -> OfflyResult<()> {
     if trimmed.ends_with('.') || trimmed.ends_with(' ') {
         return Err(OfflyError::InvalidName(name.to_string()));
     }
-    if trimmed
-        .chars()
-        .any(|c| matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control())
-    {
+    if trimmed.chars().any(|c| {
+        matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control()
+    }) {
         return Err(OfflyError::InvalidName(name.to_string()));
     }
     let stem = trimmed

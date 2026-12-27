@@ -124,7 +124,10 @@ pub fn list_directory(workspace_root: &Path, rel_dir: &str) -> OfflyResult<Vec<F
     Ok(entries)
 }
 
-pub fn get_workspace_tree(workspace_root: &Path, max_entries: usize) -> OfflyResult<Vec<FileEntry>> {
+pub fn get_workspace_tree(
+    workspace_root: &Path,
+    max_entries: usize,
+) -> OfflyResult<Vec<FileEntry>> {
     let mut entries = Vec::new();
     for entry in WalkDir::new(workspace_root)
         .min_depth(1)
@@ -143,11 +146,19 @@ pub fn get_workspace_tree(workspace_root: &Path, max_entries: usize) -> OfflyRes
             entries.push(item);
         }
     }
-    entries.sort_by(|a, b| a.relative_path.to_lowercase().cmp(&b.relative_path.to_lowercase()));
+    entries.sort_by(|a, b| {
+        a.relative_path
+            .to_lowercase()
+            .cmp(&b.relative_path.to_lowercase())
+    });
     Ok(entries)
 }
 
-pub fn create_folder(workspace_root: &Path, parent_rel: &str, name: &str) -> OfflyResult<FileEntry> {
+pub fn create_folder(
+    workspace_root: &Path,
+    parent_rel: &str,
+    name: &str,
+) -> OfflyResult<FileEntry> {
     validate_entry_name(name)?;
     let parent = resolve_safe_path(workspace_root, parent_rel)?;
     let target = parent.join(name.trim());
@@ -254,7 +265,11 @@ pub fn write_binary_file_atomic(
     write_bytes_atomic(workspace_root, relative_path, &bytes, expected_hash)
 }
 
-pub fn rename_entry(workspace_root: &Path, relative_path: &str, new_name: &str) -> OfflyResult<FileEntry> {
+pub fn rename_entry(
+    workspace_root: &Path,
+    relative_path: &str,
+    new_name: &str,
+) -> OfflyResult<FileEntry> {
     validate_entry_name(new_name)?;
     let source = resolve_safe_path(workspace_root, relative_path)?;
     if !source.exists() {
@@ -299,7 +314,11 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> OfflyResult<()> {
     Ok(())
 }
 
-pub fn copy_entry(workspace_root: &Path, source_rel: &str, target_dir_rel: &str) -> OfflyResult<FileEntry> {
+pub fn copy_entry(
+    workspace_root: &Path,
+    source_rel: &str,
+    target_dir_rel: &str,
+) -> OfflyResult<FileEntry> {
     let source = resolve_safe_path(workspace_root, source_rel)?;
     let target_dir = resolve_safe_path(workspace_root, target_dir_rel)?;
     if !source.exists() || !target_dir.is_dir() {
@@ -320,21 +339,29 @@ pub fn copy_entry(workspace_root: &Path, source_rel: &str, target_dir_rel: &str)
     build_entry(workspace_root, &dst)
 }
 
-pub fn move_entry(workspace_root: &Path, source_rel: &str, target_dir_rel: &str) -> OfflyResult<FileEntry> {
+pub fn move_entry(
+    workspace_root: &Path,
+    source_rel: &str,
+    target_dir_rel: &str,
+) -> OfflyResult<FileEntry> {
     let source = resolve_safe_path(workspace_root, source_rel)?;
     let target_dir = resolve_safe_path(workspace_root, target_dir_rel)?;
     if !source.exists() || !target_dir.is_dir() {
         return Err(OfflyError::NotFound(source_rel.to_string()));
     }
     if source.is_dir() && target_dir.starts_with(&source) {
-        return Err(OfflyError::Validation("Cannot move a folder into itself.".to_string()));
+        return Err(OfflyError::Validation(
+            "Cannot move a folder into itself.".to_string(),
+        ));
     }
     let file_name = source
         .file_name()
         .ok_or_else(|| OfflyError::InvalidName(source_rel.to_string()))?;
     let dst = target_dir.join(file_name);
     if dst.exists() {
-        return Err(OfflyError::AlreadyExists(file_name.to_string_lossy().to_string()));
+        return Err(OfflyError::AlreadyExists(
+            file_name.to_string_lossy().to_string(),
+        ));
     }
     fs::rename(&source, &dst)?;
     build_entry(workspace_root, &dst)
@@ -360,7 +387,10 @@ pub fn duplicate_entry(workspace_root: &Path, source_rel: &str) -> OfflyResult<F
 
 fn unique_copy_path(parent: &Path, file_name: &str) -> std::path::PathBuf {
     let path = Path::new(file_name);
-    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or(file_name);
+    let stem = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or(file_name);
     let ext = path.extension().and_then(|e| e.to_str());
     for i in 1..1000 {
         let suffix = if i == 1 {

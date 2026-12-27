@@ -63,7 +63,10 @@ pub fn open_workspace(
     let ws = workspace::open_existing_workspace(std::path::Path::new(&path))?;
     let info = ws.info.clone();
     {
-        let mut guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+        let mut guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
         *guard = Some(ws);
     }
     let dir = app_data_dir(&app)?;
@@ -83,7 +86,10 @@ pub fn create_workspace(
     let ws = workspace::create_new_workspace(std::path::Path::new(&parent_dir), &name)?;
     let info = ws.info.clone();
     {
-        let mut guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+        let mut guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
         *guard = Some(ws);
     }
     let dir = app_data_dir(&app)?;
@@ -95,14 +101,20 @@ pub fn create_workspace(
 
 #[tauri::command]
 pub fn close_workspace(state: State<'_, AppState>) -> OfflyResult<()> {
-    let mut guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let mut guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     *guard = None;
     Ok(())
 }
 
 #[tauri::command]
 pub fn scaffold_workspace_folders(state: State<'_, AppState>) -> OfflyResult<WorkspaceInfo> {
-    let mut guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let mut guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_mut().ok_or(OfflyError::NoWorkspace)?;
     workspace::scaffold_folders(&ws.root_path)?;
     ws.info.has_scaffold = true;
@@ -110,15 +122,24 @@ pub fn scaffold_workspace_folders(state: State<'_, AppState>) -> OfflyResult<Wor
 }
 
 #[tauri::command]
-pub fn list_directory(state: State<'_, AppState>, relative_path: String) -> OfflyResult<Vec<FileEntry>> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+pub fn list_directory(
+    state: State<'_, AppState>,
+    relative_path: String,
+) -> OfflyResult<Vec<FileEntry>> {
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::list_directory(&ws.root_path, &relative_path)
 }
 
 #[tauri::command]
 pub fn get_workspace_tree(state: State<'_, AppState>) -> OfflyResult<Vec<FileEntry>> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::get_workspace_tree(&ws.root_path, 2000)
 }
@@ -129,7 +150,10 @@ pub fn create_folder(
     parent_path: String,
     name: String,
 ) -> OfflyResult<FileEntry> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::create_folder(&ws.root_path, &parent_path, &name)
 }
@@ -140,14 +164,28 @@ pub fn create_file(
     relative_path: String,
     initial_content: String,
 ) -> OfflyResult<WriteResult> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
-    fs_ops::write_bytes_atomic(&ws.root_path, &relative_path, initial_content.as_bytes(), None)
+    fs_ops::write_bytes_atomic(
+        &ws.root_path,
+        &relative_path,
+        initial_content.as_bytes(),
+        None,
+    )
 }
 
 #[tauri::command]
-pub fn read_text_file(state: State<'_, AppState>, relative_path: String) -> OfflyResult<FileReadResult> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+pub fn read_text_file(
+    state: State<'_, AppState>,
+    relative_path: String,
+) -> OfflyResult<FileReadResult> {
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::read_text_file(&ws.root_path, &relative_path)
 }
@@ -159,7 +197,10 @@ pub fn write_text_file_atomic(
     content: String,
     expected_hash: Option<String>,
 ) -> OfflyResult<WriteResult> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     let res = fs_ops::write_bytes_atomic(
         &ws.root_path,
@@ -172,8 +213,14 @@ pub fn write_text_file_atomic(
 }
 
 #[tauri::command]
-pub fn read_binary_file(state: State<'_, AppState>, relative_path: String) -> OfflyResult<FileReadResult> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+pub fn read_binary_file(
+    state: State<'_, AppState>,
+    relative_path: String,
+) -> OfflyResult<FileReadResult> {
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::read_binary_file(&ws.root_path, &relative_path)
 }
@@ -185,7 +232,10 @@ pub fn write_binary_file_atomic(
     base64_data: String,
     expected_hash: Option<String>,
 ) -> OfflyResult<WriteResult> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     let res = fs_ops::write_binary_file_atomic(
         &ws.root_path,
@@ -203,19 +253,26 @@ pub fn rename_entry(
     relative_path: String,
     new_name: String,
 ) -> OfflyResult<FileEntry> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::rename_entry(&ws.root_path, &relative_path, &new_name)
 }
 
 #[tauri::command]
 pub fn delete_entry(state: State<'_, AppState>, relative_path: String) -> OfflyResult<()> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::delete_entry(&ws.root_path, &relative_path)?;
-    let _ = ws
-        .conn
-        .execute("DELETE FROM recent_files WHERE relative_path = ?1", params![relative_path]);
+    let _ = ws.conn.execute(
+        "DELETE FROM recent_files WHERE relative_path = ?1",
+        params![relative_path],
+    );
     let _ = recovery::clear_checkpoint(&ws.conn, &relative_path);
     Ok(())
 }
@@ -226,7 +283,10 @@ pub fn copy_entry(
     source_path: String,
     target_dir: String,
 ) -> OfflyResult<FileEntry> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::copy_entry(&ws.root_path, &source_path, &target_dir)
 }
@@ -237,21 +297,30 @@ pub fn move_entry(
     source_path: String,
     target_dir: String,
 ) -> OfflyResult<FileEntry> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::move_entry(&ws.root_path, &source_path, &target_dir)
 }
 
 #[tauri::command]
 pub fn duplicate_entry(state: State<'_, AppState>, source_path: String) -> OfflyResult<FileEntry> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::duplicate_entry(&ws.root_path, &source_path)
 }
 
 #[tauri::command]
 pub fn get_file_stat(state: State<'_, AppState>, relative_path: String) -> OfflyResult<FileEntry> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     fs_ops::get_file_stat(&ws.root_path, &relative_path)
 }
@@ -263,7 +332,10 @@ pub fn record_recent_file(
     name: String,
     file_kind: String,
 ) -> OfflyResult<()> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     ws.conn.execute(
         "INSERT INTO recent_files (relative_path, name, file_kind, opened_at)
@@ -279,7 +351,10 @@ pub fn record_recent_file(
 
 #[tauri::command]
 pub fn list_recent_files(state: State<'_, AppState>) -> OfflyResult<Vec<RecentFile>> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     let mut stmt = ws.conn.prepare(
         "SELECT relative_path, name, file_kind, opened_at
@@ -303,7 +378,10 @@ pub fn search_workspace_files(
     state: State<'_, AppState>,
     query: String,
 ) -> OfflyResult<Vec<FileEntry>> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     let needle = query.trim().to_lowercase();
     let tree = fs_ops::get_workspace_tree(&ws.root_path, 3000)?;
@@ -327,7 +405,10 @@ pub fn save_recovery_checkpoint(
     content_text: String,
     base_hash: Option<String>,
 ) -> OfflyResult<()> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     recovery::save_checkpoint(
         &ws.conn,
@@ -339,8 +420,13 @@ pub fn save_recovery_checkpoint(
 }
 
 #[tauri::command]
-pub fn list_recovery_checkpoints(state: State<'_, AppState>) -> OfflyResult<Vec<RecoveryCheckpoint>> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+pub fn list_recovery_checkpoints(
+    state: State<'_, AppState>,
+) -> OfflyResult<Vec<RecoveryCheckpoint>> {
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     recovery::list_checkpoints(&ws.conn)
 }
@@ -350,7 +436,10 @@ pub fn clear_recovery_checkpoint(
     state: State<'_, AppState>,
     relative_path: String,
 ) -> OfflyResult<()> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     recovery::clear_checkpoint(&ws.conn, &relative_path)
 }
@@ -361,19 +450,30 @@ pub fn create_backup(
     destination_dir: Option<String>,
     label: String,
 ) -> OfflyResult<BackupRecord> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     let dest = destination_dir
         .map(PathBuf::from)
         .unwrap_or_else(|| ws.root_path.join("Backups"));
     let record = backup::create_backup(&ws.root_path, &ws.conn, &dest, &label)?;
-    logger::log_event(&ws.meta_dir, "INFO", "backup", "Backup archive created and hashed");
+    logger::log_event(
+        &ws.meta_dir,
+        "INFO",
+        "backup",
+        "Backup archive created and hashed",
+    );
     Ok(record)
 }
 
 #[tauri::command]
 pub fn list_backups(state: State<'_, AppState>) -> OfflyResult<Vec<BackupRecord>> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     backup::list_backups(&ws.conn)
 }
@@ -404,13 +504,19 @@ pub fn restore_backup(
 
 #[tauri::command]
 pub fn check_database_integrity(state: State<'_, AppState>) -> OfflyResult<IntegrityReport> {
-    let guard = state.active_workspace.lock().map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
+    let guard = state
+        .active_workspace
+        .lock()
+        .map_err(|_| OfflyError::Io("State lock poisoned".into()))?;
     let ws = guard.as_ref().ok_or(OfflyError::NoWorkspace)?;
     db::check_integrity(&ws.conn)
 }
 
 #[tauri::command]
-pub fn get_diagnostic_logs(app: AppHandle, state: State<'_, AppState>) -> OfflyResult<Vec<DiagnosticLogEntry>> {
+pub fn get_diagnostic_logs(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> OfflyResult<Vec<DiagnosticLogEntry>> {
     if let Ok(guard) = state.active_workspace.lock() {
         if let Some(ws) = guard.as_ref() {
             let mut logs = logger::read_recent_logs(&ws.meta_dir, 100);

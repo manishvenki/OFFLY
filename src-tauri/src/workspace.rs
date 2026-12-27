@@ -86,8 +86,8 @@ pub fn save_app_state(app_data_dir: &Path, state: &PersistedAppState) -> OfflyRe
     fs::create_dir_all(app_data_dir)?;
     let path = app_state_file(app_data_dir);
     let tmp = app_data_dir.join("app_state.json.tmp");
-    let data = serde_json::to_string_pretty(state)
-        .map_err(|e| OfflyError::Validation(e.to_string()))?;
+    let data =
+        serde_json::to_string_pretty(state).map_err(|e| OfflyError::Validation(e.to_string()))?;
     fs::write(&tmp, data)?;
     fs::rename(&tmp, &path)?;
     Ok(())
@@ -130,7 +130,9 @@ pub fn scaffold_folders(root: &Path) -> OfflyResult<()> {
 
 pub fn open_existing_workspace(root_path: &Path) -> OfflyResult<ActiveWorkspace> {
     if !root_path.exists() || !root_path.is_dir() {
-        return Err(OfflyError::FolderUnavailable(root_path.display().to_string()));
+        return Err(OfflyError::FolderUnavailable(
+            root_path.display().to_string(),
+        ));
     }
     let canonical = root_path.canonicalize()?;
     let meta_dir = canonical.join(".workspace");
@@ -194,7 +196,9 @@ pub fn open_existing_workspace(root_path: &Path) -> OfflyResult<ActiveWorkspace>
 pub fn create_new_workspace(parent_dir: &Path, name: &str) -> OfflyResult<ActiveWorkspace> {
     security::validate_entry_name(name)?;
     if !parent_dir.exists() || !parent_dir.is_dir() {
-        return Err(OfflyError::FolderUnavailable(parent_dir.display().to_string()));
+        return Err(OfflyError::FolderUnavailable(
+            parent_dir.display().to_string(),
+        ));
     }
     let root = parent_dir.join(name.trim());
     if root.exists() {

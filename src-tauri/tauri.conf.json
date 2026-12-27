@@ -30,6 +30,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis", "msi"],
     "icon": [
       "icons/32x32.png",
@@ -64,7 +65,7 @@
       "endpoints": [
         "https://github.com/manishvenki/OFFLY/releases/latest/download/latest.json"
       ],
-      "pubkey": ""
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBEQjJGODg3RUMyOTk5NTUKUldSVm1TbnNoL2l5RFdwVlcvd0ZmSEZWMDBwV0RGZTg5OU4zeWVNRjAvdmhmc2w0YytHcHFFQzIK"
     }
   }
 }

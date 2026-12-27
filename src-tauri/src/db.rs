@@ -125,7 +125,9 @@ pub fn check_integrity(conn: &Connection) -> OfflyResult<IntegrityReport> {
         .unwrap_or(0);
     let healthy = result.eq_ignore_ascii_case("ok");
     if !healthy {
-        return Err(OfflyError::Database(format!("Integrity check failed: {result}")));
+        return Err(OfflyError::Database(format!(
+            "Integrity check failed: {result}"
+        )));
     }
     Ok(IntegrityReport {
         healthy,
